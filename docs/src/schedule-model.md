@@ -284,8 +284,7 @@ the first child override present.
 ## Calendars
 
 The `calendar` field accepts built-in identifiers or inline calendar specs.
-Built-in calendars are backed by the
-[`finance-dates`](https://crates.io/crates/finance-dates) dataset.
+Built-in calendars are computed from holiday rules in the Rust core.
 
 | Identifier           | Date set                                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------------------------ |

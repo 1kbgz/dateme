@@ -26,8 +26,6 @@ fn day(value: u8) -> MonthDay {
     MonthDay::Day { value }
 }
 
-// ---- Test vector 1: weekly Monday, NYSE-exclude, makeup after ----
-
 #[test]
 fn weekly_monday_nyse_exclude_after() {
     // Fake NYSE holiday: Mon 2026-01-19 (MLK Day).
@@ -1012,8 +1010,6 @@ fn cascade_makeup_tries_fallback_steps() {
     );
 }
 
-// ---- Test vector 2: daily, exclude holiday, before, dedup ----
-
 #[test]
 fn daily_exclude_before_dedup() {
     let cal = |_id: CalendarId, d: NaiveDate| Some(d == date(2026, 7, 3));
@@ -1051,8 +1047,6 @@ fn daily_exclude_before_dedup() {
     );
 }
 
-// ---- Test vector 3: MonthlyByDay Day(31) ----
-
 #[test]
 fn monthly_day_31_skips_short_months() {
     let s = Schedule {
@@ -1085,8 +1079,6 @@ fn monthly_day_31_skips_short_months() {
     );
 }
 
-// ---- Test vector 4: MonthlyByWeekday 5th Friday ----
-
 #[test]
 fn monthly_fifth_friday() {
     let s = Schedule {
@@ -1117,8 +1109,6 @@ fn monthly_fifth_friday() {
         Some(utc("2026-01-30T12:00:00Z"))
     );
 }
-
-// ---- Test vector 5: last business day, makeup before ----
 
 #[test]
 fn last_business_day_before() {
@@ -1159,8 +1149,6 @@ fn last_business_day_before() {
     assert_eq!(got, vec![utc("2026-05-29T16:00:00Z")]);
 }
 
-// ---- Test vector 6: DST spring-forward ----
-
 #[test]
 fn dst_spring_forward() {
     let s = Schedule {
@@ -1186,8 +1174,6 @@ fn dst_spring_forward() {
     );
 }
 
-// ---- Test vector 7: DST fall-back ----
-
 #[test]
 fn dst_fall_back() {
     let s = Schedule {
@@ -1212,8 +1198,6 @@ fn dst_fall_back() {
         Some(utc("2026-11-01T05:30:00Z"))
     );
 }
-
-// ---- DST: off-grid spring-forward lands exactly on the gap edge ----
 
 #[test]
 fn dst_spring_forward_off_grid_minutes() {
@@ -1243,8 +1227,6 @@ fn dst_spring_forward_off_grid_minutes() {
         );
     }
 }
-
-// ---- DST: hourly emits 23 hours on spring-forward, 24 on fall-back ----
 
 #[test]
 fn dst_hourly_counts() {
@@ -1289,8 +1271,6 @@ fn dst_hourly_counts() {
     );
 }
 
-// ---- DST: sub-hour transition zone (Lord Howe, 30-min shift) ----
-
 #[test]
 fn dst_sub_hour_zone() {
     // Lord Howe Island springs forward 30 min (02:00 -> 02:30) on 2026-10-04.
@@ -1323,8 +1303,6 @@ fn dst_sub_hour_zone() {
     );
 }
 
-// ---- Test vector 8: end bound ----
-
 #[test]
 fn end_bound() {
     let s = Schedule {
@@ -1345,8 +1323,6 @@ fn end_bound() {
     };
     assert_eq!(s.next(utc("2026-01-02T13:00:00Z"), &NoCalendars), None);
 }
-
-// ---- Test vector 9: start bound (future start) ----
 
 #[test]
 fn start_bound() {
@@ -1371,8 +1347,6 @@ fn start_bound() {
         Some(utc("2026-06-01T12:00:00Z"))
     );
 }
-
-// ---- Test vector 10: weekly multi-day ----
 
 #[test]
 fn weekly_multi_day() {
@@ -1407,8 +1381,6 @@ fn weekly_multi_day() {
     );
 }
 
-// ---- Robustness: an out-of-range month must not panic ----
-
 #[test]
 fn invalid_yearly_month_does_not_panic() {
     // An unvalidated Yearly with month 13 must produce no occurrence rather than
@@ -1438,8 +1410,6 @@ fn invalid_yearly_month_does_not_panic() {
         .upcoming(3, utc("2026-01-01T00:00:00Z"), &NoCalendars)
         .is_empty());
 }
-
-// ---- Backward direction: previous / since ----
 
 #[test]
 fn previous_and_since_symmetry() {
@@ -1556,8 +1526,6 @@ fn overlay_removes_everything_terminates() {
     assert_eq!(s.next(utc("2026-01-01T00:00:00Z"), &cal), None);
     assert!(s.upcoming(10, utc("2026-01-01T00:00:00Z"), &cal).is_empty());
 }
-
-// ---- serde ----
 
 #[test]
 fn serde_frequency_accepts_both_names_and_serializes_canonical_name() {
@@ -1697,8 +1665,6 @@ fn serde_calendar_spec_forms() {
     assert_eq!(s, s2);
 }
 
-// ---- validate ----
-
 #[test]
 fn validate_rejects_and_dedupes() {
     let mut bad_minute = Schedule {
@@ -1783,8 +1749,6 @@ fn validate_rejects_and_dedupes() {
     );
 }
 
-// ---- finance-dates-backed calendars (spec §13 verification) ----
-
 #[cfg(feature = "calendars")]
 #[test]
 fn default_calendars_coverage() {
@@ -1814,4 +1778,38 @@ fn default_calendars_coverage() {
     assert!(!holds(CalendarId::NyseTradingDay, date(2026, 1, 3))); // Saturday
     assert!(holds(CalendarId::NyseTradingDay, date(2026, 1, 2))); // Friday, open
     assert!(!holds(CalendarId::UsBusinessDay, date(2026, 10, 12))); // Columbus Day
+}
+
+#[cfg(feature = "calendars")]
+#[test]
+fn default_calendars_rule_edges() {
+    use crate::calendar::CalendarProvider;
+    use crate::DefaultCalendars;
+
+    let cal = DefaultCalendars::new();
+    let holds = |id, d| cal.contains(id, d).unwrap();
+
+    // Good Friday follows Easter: 2024-03-29, 2025-04-18.
+    assert!(holds(CalendarId::NyseHoliday, date(2024, 3, 29)));
+    assert!(holds(CalendarId::NyseHoliday, date(2025, 4, 18)));
+
+    // Last Monday of May and fourth Thursday of November.
+    assert!(holds(CalendarId::UsFederalHoliday, date(2024, 5, 27)));
+    assert!(holds(CalendarId::UsFederalHoliday, date(2024, 11, 28)));
+
+    // Weekend holidays observe on the nearest weekday: 2022-12-25 (Sun) → Mon.
+    assert!(holds(CalendarId::NyseHoliday, date(2022, 12, 26)));
+    // 2021-06-19 (Sat) → Fri for federal; NYSE did not observe it until 2022.
+    assert!(holds(CalendarId::UsFederalHoliday, date(2021, 6, 18)));
+    assert!(!holds(CalendarId::NyseHoliday, date(2021, 6, 18)));
+    // A Saturday Jan 1 is not observed on the preceding Dec 31.
+    assert!(!holds(CalendarId::NyseHoliday, date(2021, 12, 31)));
+    assert!(!holds(CalendarId::UsFederalHoliday, date(2021, 12, 31)));
+
+    // Unscheduled NYSE closures.
+    assert!(holds(CalendarId::NyseHoliday, date(2001, 9, 11)));
+    assert!(holds(CalendarId::NyseHoliday, date(2012, 10, 29)));
+    assert!(holds(CalendarId::NyseHoliday, date(2025, 1, 9)));
+    assert!(!holds(CalendarId::NyseTradingDay, date(2025, 1, 9)));
+    assert!(holds(CalendarId::UsBusinessDay, date(2025, 1, 9)));
 }

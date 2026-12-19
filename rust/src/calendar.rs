@@ -46,29 +46,27 @@ where
 }
 
 #[cfg(feature = "calendars")]
-pub use finance::DefaultCalendars;
+pub use builtin::DefaultCalendars;
 
 #[cfg(feature = "calendars")]
-mod finance {
+mod builtin {
     use super::CalendarProvider;
+    use crate::holidays::HolidayCalendar;
     use crate::schedule::CalendarId;
-    use chrono::{NaiveDate, Weekday};
-    use finance_dates::holiday::WeekendRoll;
-    use finance_dates::{calendar_for_exchange, Calendar, HolidayRule, STANDARD_WEEKMASK};
+    use chrono::NaiveDate;
 
-    /// [`CalendarProvider`] backed by the `finance-dates` crate: real US-federal
-    /// and NYSE holiday data. Construct once and reuse — building the calendars
-    /// is not free.
+    /// [`CalendarProvider`] for the built-in US-federal and NYSE holiday
+    /// calendars.
     pub struct DefaultCalendars {
-        nyse: Calendar,
-        us_federal: Calendar,
+        nyse: HolidayCalendar,
+        us_federal: HolidayCalendar,
     }
 
     impl DefaultCalendars {
         pub fn new() -> Self {
             DefaultCalendars {
-                nyse: calendar_for_exchange("XNYS").expect("finance-dates ships the NYSE calendar"),
-                us_federal: us_federal_calendar(),
+                nyse: HolidayCalendar::nyse(),
+                us_federal: HolidayCalendar::us_federal(),
             }
         }
     }
@@ -88,44 +86,5 @@ mod finance {
                 CalendarId::NyseTradingDay => self.nyse.is_business_day(date),
             })
         }
-    }
-
-    fn fixed(month: u32, day: u32, since: Option<i32>) -> HolidayRule {
-        HolidayRule::Fixed {
-            month,
-            day,
-            roll: WeekendRoll::NearestWeekday,
-            since_year: since,
-            until_year: None,
-        }
-    }
-
-    fn nth(month: u32, weekday: Weekday, n: i32) -> HolidayRule {
-        HolidayRule::NthWeekday {
-            month,
-            weekday,
-            n,
-            since_year: None,
-            until_year: None,
-        }
-    }
-
-    /// The 11 US federal holidays (observed). `finance-dates` has no dedicated
-    /// federal calendar, so we build one from its holiday-rule primitives.
-    fn us_federal_calendar() -> Calendar {
-        let rules = vec![
-            fixed(1, 1, None),        // New Year's Day
-            nth(1, Weekday::Mon, 3),  // Martin Luther King Jr. Day
-            nth(2, Weekday::Mon, 3),  // Washington's Birthday
-            nth(5, Weekday::Mon, -1), // Memorial Day
-            fixed(6, 19, Some(2021)), // Juneteenth
-            fixed(7, 4, None),        // Independence Day
-            nth(9, Weekday::Mon, 1),  // Labor Day
-            nth(10, Weekday::Mon, 2), // Columbus Day
-            fixed(11, 11, None),      // Veterans Day
-            nth(11, Weekday::Thu, 4), // Thanksgiving
-            fixed(12, 25, None),      // Christmas Day
-        ];
-        Calendar::new("US_FEDERAL", STANDARD_WEEKMASK, rules, None)
     }
 }

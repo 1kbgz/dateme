@@ -11,11 +11,13 @@
 //! - [`Schedule::upcoming`] — the next `n` occurrences.
 //!
 //! Calendars are abstracted behind [`CalendarProvider`] so the engine is unit
-//! testable with fakes; the `calendars` feature supplies real US-federal / NYSE
-//! data via `finance-dates`.
+//! testable with fakes; the `calendars` feature supplies built-in US-federal /
+//! NYSE holiday calendars.
 
 mod calendar;
 mod engine;
+#[cfg(feature = "calendars")]
+mod holidays;
 mod schedule;
 
 pub use calendar::{Calendar, CalendarProvider, NoCalendars};

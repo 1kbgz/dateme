@@ -76,7 +76,6 @@ version = "0.2.0"
 dependencies = [
  "chrono",
  "chrono-tz",
- "finance-dates",
  "serde",
  "serde_json",
 ]
@@ -101,24 +100,6 @@ dependencies = [
  "pyo3",
  "serde_json",
 ]
-
-[[package]]
-name = "finance-dates"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f79cf2f425fe1505732e833299097a2046198a81d66f1014a880f315eb31966"
-dependencies = [
- "chrono",
- "chrono-tz",
- "finance_enums",
- "once_cell",
-]
-
-[[package]]
-name = "finance_enums"
-version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63102ee62a486b46637f05f168e4ebf32e02f31fd1b9d0d187decdb993c85a0e"
 
 [[package]]
 name = "find-msvc-tools"

@@ -156,8 +156,7 @@ dates outside the query whose makeup could move them into it. `next`,
 ## Why calendars are pluggable
 
 The engine asks a calendar provider whether a date belongs to a set. Built-in
-US federal and NYSE calendars use
-[`finance-dates`](https://crates.io/crates/finance-dates); inline date sets and
-custom providers use the same filtering rules. Tests can therefore use small,
+US federal and NYSE calendars are computed from holiday rules in the Rust core;
+inline date sets and custom providers use the same filtering rules. Tests can therefore use small,
 fixed calendars without depending on holiday data. The WebAssembly build
 includes the built-in calendars, so browser schedules can use them too.
