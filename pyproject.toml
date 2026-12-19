@@ -14,7 +14,7 @@ authors = [
 description = "Dates and intervals"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-version = "0.2.0"
+version = "0.2.1"
 requires-python = ">=3.11"
 keywords = []
 
@@ -63,7 +63,7 @@ Repository = "https://github.com/1kbgz/dateme"
 Homepage = "https://github.com/1kbgz/dateme"
 
 [tool.bumpversion]
-current_version = "0.2.0"
+current_version = "0.2.1"
 commit = true
 tag = false 
 commit_args = "-s"
